@@ -27,6 +27,14 @@ speaker is unmistakably the dying phone, the 3% is stated in the
 first three words, and the consequence lands in the same breath
 as the death itself, so the line reads in one pass with no setup
 to decode and no second sentence needed.
+
+A note on the em dash at the end: it is load-bearing, not
+punctuation for style. A period would let Grandma file the
+fragment away as a finished thought; the dash keeps the sentence
+open in her head forever, which is exactly the permanent cost
+the owner pays. The character count includes that dash, and the
+gate check below counts characters, not bytes, so the two-byte
+UTF-8 dash still leaves the line comfortably inside the limit.
 """
 
 import hashlib
@@ -45,7 +53,14 @@ DEFAULT_OUTPUT_DIR = "/output"
 
 
 def check_entry() -> None:
-    """Fail loudly if a future edit breaks the frozen entry's gate."""
+    """Fail loudly if a future edit breaks the frozen entry's gate.
+
+    Three guards, cheapest first: length inside the 1-140 gate,
+    a single trimmed line with no newline, and the SHA-256 of the
+    exact judged wording. The digest guard is the one that matters
+    most -- the tournament judged these precise bytes, so any
+    drift, even fixing a typo, would ship an unjudged sentence.
+    """
     if not 1 <= len(ENTRY) <= MAX_ENTRY_CHARS:
         raise ValueError(f"entry length {len(ENTRY)} outside gate limits")
     if "\n" in ENTRY or ENTRY != ENTRY.strip():
